@@ -1,200 +1,229 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AetherGuard — Spatiotemporal Trail & Aviation Telemetry</title>
 
-  <title>Weather App</title>
-
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 
 <body>
   <header class="toolbar">
-    
     <div class="toolbar__logo">
-      <i class="fa-solid fa-cloud-sun"></i>
-      <span>WeatherApp</span>
-    </div>
-
-    <div class="toolbar__search-container">
-      <form class="weather__search" autocomplete="off">
-        <input type="text" placeholder="Search city..." class="weather__searchform" id="citySearch"/>
-        <i class="fa-solid fa-magnifying-glass"></i>
-      </form>
+      <i class="fa-solid fa-satellite-dish"></i>
+      <span>AetherGuard <small style="color:#ffd85c; font-size:0.75rem;">v2.0</small></span>
     </div>
 
     <nav class="toolbar__nav">
-      <button class="toolbar__btn" id="openRuleBuilderBtn" style="color: #ffd85c;">
-        <i class="fa-solid fa-plus"></i> Build Alert
+      <button class="toolbar__btn active-tab" id="tabAviationBtn">
+        <i class="fa-solid fa-plane-departure"></i> Aviation METAR & Ensemble Radar
+      </button>
+      <button class="toolbar__btn" id="tabTrailBtn">
+        <i class="fa-solid fa-person-hiking"></i> Death Stranding Trail Simulator
       </button>
     </nav>
 
     <div class="toolbar__right">
-      <div class="toolbar__auth">
-        <button class="toolbar__auth-btn" id="loginBtn">Log In</button>
-        <button class="toolbar__auth-btn signup" id="signupBtn">Sign Up</button>
-
-        <div id="userInfo" class="hidden">
-          <span id="welcomeMsg"></span>
-          <span id="userName" style="color: white; font-size: 0.95rem; font-weight: 500;"></span>
-          <button class="toolbar__auth-btn" id="logoutBtn">Log Out</button>
-        </div>
-      </div>
+      <span id="serverStatusBadge" class="status-pill">Connecting...</span>
     </div>
   </header>
 
-  <div class="container">
+  <main class="container">
+    <!-- Global Hidden Hazard Banner -->
     <div id="alertBox" class="weather__alert-container" style="display: none;">
       <div class="alert-content">
-        <span id="alertMessage"></span>
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <div id="alertMessage"></div>
       </div>
     </div>
 
-    <div class="weather__body">
-      <h1 class="weather__city"></h1>
-
-      <div class="weather__datetime"></div>
-      <div class="weather__forecast"></div>
-      <div class="weather__icon"></div>
-      <p class="weather__temperature"></p>
-
-      <div class="weather__minmax">
-        <p>Min: --&#176;</p>
-        <p>Max: --&#176;</p>
-      </div>
-    </div>
-
-    <div class="weather__info">
-      <div class="weather__card">
-        <i class="fa-solid fa-temperature-full"></i>
-        <div>
-          <p>Real Feel</p>
-          <p class="weather__realfeel">--&#176;</p>
-        </div>
-      </div>
-
-      <div class="weather__card">
-        <i class="fa-solid fa-droplet"></i>
-        <div>
-          <p>Humidity</p>
-          <p class="weather__humidity">--%</p>
-        </div>
-      </div>
-
-      <div class="weather__card">
-        <i class="fa-solid fa-wind"></i>
-        <div>
-          <p>Wind</p>
-          <p class="weather__wind">-- m/s</p>
-        </div>
-      </div> 
-
-      <div class="weather__card">
-        <i class="fa-solid fa-cloud-rain"></i>
-        <div>
-          <p>Precipitation</p>
-          <p class="weather__precip">0 mm</p>
-        </div>
-      </div>
-
-      <div id="suitabilityScores" class="weather__card" style="grid-column: 1 / -1; display: none; flex-direction: column; align-items: flex-start; padding: 1.5rem;">
-        <h3 style="margin-bottom: 15px; font-size: 1.1rem; color: #ffd85c;">
-          <i class="fa-solid fa-bullseye"></i> Activity Suitability
-        </h3>
-        <div id="scoreList" style="width: 100%;"></div>
-      </div>
-      <div id="optimalWindowContainer" class="weather__card" style="grid-column: 1 / -1; display: none; flex-direction: column; align-items: flex-start; padding: 1.5rem;">
-    </div>
-
-    <div class="forecast-container" id="forecastContainer" style="display: none;" >
-      <h2 style="color: white; margin-bottom: 10px; font-size: 1.2rem;">5-Day Forecast</h2>
-      <div class="forecast-cards" id="forecastCards"></div>
-    </div>
-  </div>
-
-  <div id="authModal" class="auth-modal" style="display: none;">
-    <div class="auth-box" style="width: 420px; color: #333; max-height: 85vh; overflow-y: auto;">
-      <button class="close-btn" id="closeAuth">&times;</button>
-      <h2 id="authTitle">Log In</h2>
-
-      <input type="text" id="authUsername" placeholder="Username" style="display: none;" />
-      <input type="email" id="authEmail" placeholder="Email" />
-      <input type="password" id="authPassword" placeholder="Password" />
-      <input type="password" id="authRepeatPassword" placeholder="Repeat Password" style="display: none;" />
-
-      <button id="authSubmit">Submit</button>
-    </div>
-  </div>
-
-  <div id="ruleModal" class="auth-modal" style="display: none;">
-    <div class="auth-box" style="width: 420px; color: #333; max-height: 85vh; overflow-y: auto;">
-      <button class="close-btn" id="closeRuleModal">&times;</button>
-      <h2 style="font-size: 1.3rem; margin-bottom: 8px;">Create Custom Alert</h2>
-      
-      <label style="font-size: 12px; font-weight: bold;">Alert Name</label>
-      <input type="text" id="policyName" placeholder="e.g., High Wind Warning" style="width:100%; margin-bottom: 10px;" />
-      
-      <label style="font-size: 12px; font-weight: bold;">Trigger Match Type</label>
-      <select id="matchType" style="width: 100%; padding: 5px; margin-bottom: 10px; border-radius: 4px;">
-        <option value="ALL">Match ALL conditions (AND)</option>
-        <option value="ANY">Match ANY condition (OR)</option>
-      </select>
-
-      <!-- Condition 1 -->
-      <fieldset style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; border-radius: 6px;">
-        <legend style="font-size: 11px; padding: 0 5px; font-weight: bold;">Condition 1</legend>
-        <div style="display: flex; gap: 5px;">
-          <select id="ruleMetric1" style="flex: 2; padding: 5px;">
-            <option value="temp">Temperature</option>
-            <option value="temp_min">Min Temp</option>
-            <option value="humidity">Humidity</option>
-            <option value="wind">Wind Speed</option>
-            <option value="precip">Rain Volume</option>
+    <!-- =========================================================
+         VIEW 1: AVIATION METAR LEXER & MULTI-MODEL ENSEMBLE RADAR
+         ========================================================= -->
+    <section id="aviationView">
+      <div class="control-bar">
+        <div class="control-group">
+          <label for="icaoSelect">ICAO Station</label>
+          <select id="icaoSelect" class="dark-select">
+            <option value="LICC" selected>LICC — Catania Fontanarossa</option>
+            <option value="LICR">LICR — Reggio Calabria</option>
+            <option value="LICJ">LICJ — Palermo Punta Raisi</option>
+            <option value="LICT">LICT — Trapani Birgi</option>
+            <option value="LIRF">LIRF — Roma Fiumicino</option>
           </select>
-          <select id="ruleOperator1" style="flex: 1; padding: 5px;">
-            <option value=">">&gt;</option>
-            <option value="<">&lt;</option>
-            <option value="==">==</option>
-          </select>
-          <input type="number" id="ruleValue1" placeholder="Val" style="flex: 1; padding: 5px;" />
         </div>
-      </fieldset>
 
-      <!-- Condition 2 -->
-      <fieldset style="border: 1px solid #ccc; padding: 10px; border-radius: 6px;">
-        <legend style="font-size: 11px; padding: 0 5px; font-weight: bold;">Condition 2</legend>
-        <div style="display: flex; gap: 5px;">
-          <select id="ruleMetric2" style="flex: 2; padding: 5px;">
-            <option value="precip">Rain Volume</option>
-            <option value="wind">Wind Speed</option>
-            <option value="temp">Temperature</option>
-            <option value="humidity">Humidity</option>
-          </select>
-          <select id="ruleOperator2" style="flex: 1; padding: 5px;">
-            <option value=">">&gt;</option>
-            <option value="<">&lt;</option>
-            <option value="==">==</option>
-          </select>
-          <input type="number" id="ruleValue2" placeholder="Val" style="flex: 1; padding: 5px;" />
+        <div class="control-group">
+          <label for="customIcaoInput">Or Custom 4-Letter ICAO</label>
+          <input type="text" id="customIcaoInput" maxlength="4" placeholder="e.g. LIMC" class="dark-input" />
         </div>
-      </fieldset>
-      
-      <button id="savePolicyBtn" style="background: #28a745; margin-top: 15px; color: white; padding: 10px; font-weight: bold; border-radius: 6px;">
-        Save Alert Config
-      </button>
-      <div id="savedAlertsContainer" style="margin-top: 20px; border-top: 1px solid #ccc; padding-top: 15px;">
-        <h3 style="font-size: 1.1rem; margin-bottom: 10px;">Your Active Alerts</h3>
-        <div id="savedAlertsList" style="display: flex; flex-direction: column; gap: 8px;"></div>
-      </div>    
-    </div>
-  </div>
 
-  <script type="module" src="firebase.js"></script>
-  <script type="module" src="index.js"></script>
+        <button id="scanRadarBtn" class="primary-btn">
+          <i class="fa-solid fa-radar"></i> Scan Telemetry & Models
+        </button>
+      </div>
+
+      <!-- Raw METAR Telemetry Strip -->
+      <div class="weather__info" style="margin-top: 1.2rem;">
+        <div class="weather__card" style="grid-column: 1 / -1; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <p style="color:#ffd85c; font-weight:600; font-size:0.85rem;">RAW ICAO METAR TELEMETRY</p>
+            <code id="rawMetarText" class="metar-code">Awaiting station scan...</code>
+          </div>
+          <div class="trust-badge-box">
+            <p style="font-size:0.8rem; opacity:0.8;">12H ENSEMBLE TRUST SCORE</p>
+            <p id="overallTrustScore" class="trust-score-value">--%</p>
+          </div>
+        </div>
+
+        <div class="weather__card">
+          <i class="fa-solid fa-wind"></i>
+          <div>
+            <p>Surface Wind & Shear</p>
+            <p id="metarWind" class="metric-val">--</p>
+          </div>
+        </div>
+
+        <div class="weather__card">
+          <i class="fa-solid fa-temperature-half"></i>
+          <div>
+            <p>Temp / Dew Point (Spread)</p>
+            <p id="metarThermo" class="metric-val">--</p>
+          </div>
+        </div>
+
+        <div class="weather__card">
+          <i class="fa-solid fa-gauge-high"></i>
+          <div>
+            <p>Altimeter QNH Pressure</p>
+            <p id="metarPressure" class="metric-val">--</p>
+          </div>
+        </div>
+
+        <div class="weather__card">
+          <i class="fa-solid fa-eye"></i>
+          <div>
+            <p>Visibility & Cloud Ceiling</p>
+            <p id="metarVisClouds" class="metric-val">--</p>
+          </div>
+        </div>
+
+        <!-- Ground-Truth Model Accuracy Ranking -->
+        <div class="weather__card" style="grid-column: 1 / -1; flex-direction: column; align-items: flex-start;">
+          <h3 style="color:#ffd85c; font-size:1rem; margin-bottom:0.75rem;">
+            <i class="fa-solid fa-ranking-star"></i> Live Model Calibration vs. Airport Ground Truth
+          </h3>
+          <div id="modelRankingList" class="ranking-grid"></div>
+        </div>
+      </div>
+
+      <!-- Hourly Ensemble Dispersion Timeline -->
+      <div class="forecast-container">
+        <h2 style="color: white; margin-bottom: 10px; font-size: 1.15rem;">
+          Multi-Model Ensemble Dispersion (ECMWF • ICON • GFS • OWM)
+        </h2>
+        <div class="forecast-cards" id="ensembleTimelineCards"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 2: DEATH STRANDING GPX SPATIOTEMPORAL TRAIL SIMULATOR
+         ========================================================= -->
+    <section id="trailView" style="display: none;">
+      <div class="control-bar">
+        <div class="control-group">
+          <label for="gpxFileInput">Upload .GPX Track</label>
+          <input type="file" id="gpxFileInput" accept=".gpx,application/gpx+xml" class="dark-input" style="padding: 0.45rem;" />
+        </div>
+
+        <div class="control-group">
+          <label for="departureInput">Departure (UTC)</label>
+          <input type="datetime-local" id="departureInput" class="dark-input" />
+        </div>
+
+        <div class="control-group">
+          <label for="paceSelect">Cargo / Pace Load</label>
+          <select id="paceSelect" class="dark-select">
+            <option value="1.15">Light Trail Runner (1.15x)</option>
+            <option value="1.0" selected>Standard Hiker (1.0x Tobler)</option>
+            <option value="0.75">Heavy Expedition Pack (0.75x)</option>
+          </select>
+        </div>
+
+        <button id="runTrailSimBtn" class="primary-btn">
+          <i class="fa-solid fa-route"></i> Simulate Uploaded GPX
+        </button>
+
+        <button id="demoPeloritaniBtn" class="secondary-btn">
+          <i class="fa-solid fa-mountain"></i> Load Monte Dinnammare Demo
+        </button>
+      </div>
+
+      <!-- Trail Summary Metrics -->
+      <div class="weather__info" style="margin-top: 1.2rem;">
+        <div class="weather__card">
+          <i class="fa-solid fa-compress"></i>
+          <div>
+            <p>RDP Waypoint Compression</p>
+            <p id="trailCompression" class="metric-val">--</p>
+          </div>
+        </div>
+
+        <div class="weather__card">
+          <i class="fa-solid fa-stopwatch"></i>
+          <div>
+            <p>Distance & Tobler ETA</p>
+            <p id="trailDuration" class="metric-val">--</p>
+          </div>
+        </div>
+
+        <div class="weather__card">
+          <i class="fa-solid fa-temperature-arrow-down"></i>
+          <div>
+            <p>Min Ridge Wind-Chill</p>
+            <p id="trailMinTemp" class="metric-val">--</p>
+          </div>
+        </div>
+
+        <div class="weather__card">
+          <i class="fa-solid fa-shoe-prints"></i>
+          <div>
+            <p>Peak Mud/Ice Slip Risk (48h Rain)</p>
+            <p id="trailSlipRisk" class="metric-val">--</p>
+          </div>
+        </div>
+
+        <!-- Interactive Leaflet Map -->
+        <div class="weather__card" style="grid-column: 1 / -1; flex-direction: column; align-items: stretch; padding: 1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
+            <span style="color:#ffd85c; font-weight:600; font-size:0.95rem;">
+              <i class="fa-solid fa-map-location-dot"></i> Spatiotemporal Hazard Corridor (Click Waypoints for Microclimate)
+            </span>
+            <span style="font-size:0.8rem;">
+              <span style="color:#28a745;">● Safe</span>  
+              <span style="color:#ffd85c;">● Caution</span>  
+              <span style="color:#ff4d4d;">● High Hazard</span>
+            </span>
+          </div>
+          <div id="trailMap" style="height: 360px; width: 100%; border-radius: 12px; z-index: 1;"></div>
+        </div>
+      </div>
+
+      <!-- Waypoint-by-Waypoint Timeline -->
+      <div class="forecast-container">
+        <h2 style="color: white; margin-bottom: 10px; font-size: 1.15rem;">
+          Waypoint Arrival Timeline (Tobler Speed • Lapse Rate • OSM Surface)
+        </h2>
+        <div class="forecast-cards" id="trailTimelineCards"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="src/main.js"></script>
 </body>
-
 </html>

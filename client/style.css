@@ -375,3 +375,142 @@ input::placeholder {
     height: 60px;
     margin: 0 auto;
 }
+/* === AetherGuard v2.0 Engineering Components === */
+body {
+    height: auto;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+.container {
+    height: auto;
+    max-width: 1280px;
+    margin: 85px auto 3rem auto;
+    padding: 1rem 2rem;
+}
+
+.active-tab {
+    color: #ffd85c !important;
+    border-bottom: 2px solid #ffd85c;
+    padding-bottom: 4px;
+}
+
+.status-pill {
+    font-size: 0.78rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    background: rgba(40, 167, 69, 0.25);
+    border: 1px solid #28a745;
+    color: #7dff9b;
+}
+
+.control-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-end;
+    background: rgba(0, 0, 0, 0.45);
+    padding: 1.2rem 1.5rem;
+    border-radius: 16px;
+    backdrop-filter: blur(12px);
+}
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.control-group label {
+    font-size: 0.78rem;
+    color: #ccc;
+}
+
+.dark-select, .dark-input {
+    background: rgba(30, 30, 30, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    padding: 0.55rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+}
+
+.primary-btn {
+    background: #ffd85c;
+    color: #1e1e1e;
+    border: none;
+    padding: 0.6rem 1.2rem;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.primary-btn:hover {
+    background: #ffe58f;
+    transform: translateY(-1px);
+}
+
+.secondary-btn {
+    background: transparent;
+    color: #ffd85c;
+    border: 1px solid #ffd85c;
+    padding: 0.6rem 1.1rem;
+    border-radius: 8px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.secondary-btn:hover {
+    background: rgba(255, 216, 92, 0.15);
+}
+
+.metar-code {
+    display: block;
+    margin-top: 0.35rem;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 1.05rem;
+    color: #7dff9b;
+    letter-spacing: 0.5px;
+}
+
+.trust-badge-box {
+    text-align: right;
+    background: rgba(0, 0, 0, 0.45);
+    padding: 0.6rem 1.2rem;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 216, 92, 0.35);
+}
+
+.trust-score-value {
+    font-size: 1.6rem !important;
+    font-weight: 700;
+    color: #ffd85c !important;
+}
+
+.metric-val {
+    font-size: 1.05rem !important;
+    font-weight: 600;
+    margin-top: 0.2rem;
+}
+
+.ranking-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.8rem;
+    width: 100%;
+}
+
+.ranking-item {
+    background: rgba(0, 0, 0, 0.4);
+    padding: 0.8rem 1rem;
+    border-radius: 10px;
+    border-left: 4px solid #ffd85c;
+}
+
+.forecast-card {
+    min-width: 165px;
+    text-align: left;
+    flex-shrink: 0;
+}
